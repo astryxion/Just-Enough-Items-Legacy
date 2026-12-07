@@ -76,6 +76,11 @@ public class ProxyCommonClient extends ProxyCommon {
 	}
 
 	@Override
+	public boolean isItemPanelHidden() {
+		return guiEventHandler == null || guiEventHandler.isItemPanelHidden();
+	}
+
+	@Override
 	public void init(@Nonnull FMLInitializationEvent event) {
 		KeyBindings.init();
 		FMLCommonHandler.instance().bus().register(this);

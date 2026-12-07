@@ -6,12 +6,14 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import net.minecraft.block.Block;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumChatFormatting;
 
 import com.google.common.collect.ArrayListMultimap;
 
@@ -74,6 +76,62 @@ public class ItemInfo {
 	public static List<String> getAliases(ItemStack stack) {
 		List<String> aliases = itemAliases.get(stack);
 		return aliases != null ? aliases : Collections.<String>emptyList();
+	}
+
+	/**
+	 * Lowercase search text for one stack. ArchaicFix creative search keeps a stack only when
+	 * this string contains the query, and aborts the whole search if the method is missing.
+	 */
+	public static String getSearchName(ItemStack stack) {
+		if (stack == null || stack.getItem() == null) {
+			return "";
+		}
+		StringBuilder text = new StringBuilder();
+		try {
+			String override = getNameOverride(stack);
+			if (override != null) {
+				text.append(override);
+			} else {
+				String displayName = stack.getDisplayName();
+				if (displayName != null) {
+					text.append(displayName);
+				}
+			}
+			List<String> aliases = getAliases(stack);
+			for (int i = 0; i < aliases.size(); i++) {
+				String alias = aliases.get(i);
+				if (alias != null && alias.length() > 0) {
+					text.append(' ').append(alias);
+				}
+			}
+			appendTooltip(text, stack);
+		} catch (Throwable ignored) {
+			// A broken item must not fail the creative search for every other stack.
+		}
+		String plain = EnumChatFormatting.getTextWithoutFormattingCodes(text.toString());
+		if (plain == null) {
+			plain = text.toString();
+		}
+		return plain.toLowerCase(Locale.ENGLISH);
+	}
+
+	@SuppressWarnings("rawtypes")
+	private static void appendTooltip(StringBuilder text, ItemStack stack) {
+		List lines;
+		try {
+			lines = stack.getTooltip(null, false);
+		} catch (Throwable ignored) {
+			return;
+		}
+		if (lines == null) {
+			return;
+		}
+		for (int i = 0; i < lines.size(); i++) {
+			Object line = lines.get(i);
+			if (line != null) {
+				text.append(' ').append(line);
+			}
+		}
 	}
 
 	public static boolean canBeInfinite(ItemStack stack) {

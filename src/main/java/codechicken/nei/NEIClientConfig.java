@@ -6,6 +6,9 @@ import java.util.Set;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import astryxion.nei.NearlyEnoughItems;
+import astryxion.nei.ProxyCommon;
+
 public class NEIClientConfig {
 	public static final Logger logger = LogManager.getLogger("NotEnoughItems");
 	public static final Set<String> serialHandlers = new HashSet<String>();
@@ -13,6 +16,14 @@ public class NEIClientConfig {
 
 	public static boolean isEnabled() {
 		return true;
+	}
+
+	/**
+	 * True when the item panel is not drawn. Hodgepodge calls this from inventory potion rendering.
+	 */
+	public static boolean isHidden() {
+		ProxyCommon proxy = NearlyEnoughItems.getProxy();
+		return proxy == null || proxy.isItemPanelHidden();
 	}
 
 	public static boolean isLoaded() {

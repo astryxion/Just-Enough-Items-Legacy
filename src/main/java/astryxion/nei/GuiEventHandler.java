@@ -68,6 +68,10 @@ public class GuiEventHandler {
 		NearlyEnoughItems.getProxy().startNEI();
 	}
 
+	public boolean isItemPanelHidden() {
+		return itemListOverlay == null || !itemListOverlay.isOpen();
+	}
+
 	public void setItemListOverlay(@Nullable ItemListOverlay itemListOverlay) {
 		if (this.itemListOverlay != null) {
 			this.itemListOverlay.close();

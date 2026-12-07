@@ -39,6 +39,11 @@ public class ProxyCommon {
 
 	}
 
+	/** Dedicated servers have no item panel. The client proxy reports the overlay. */
+	public boolean isItemPanelHidden() {
+		return true;
+	}
+
 	public void sendPacketToServer(PacketNEI packet) {
 		Log.error("Tried to send packet to the server from the server: {}", packet);
 	}
